@@ -16,20 +16,20 @@
 
         .container {
             background: #fff;
-            padding: 36px 38px 34px 38px;
-            border-radius: 12px;
-            box-shadow: 0 4px 32px rgba(60, 72, 80, 0.05), 0 1.5px 4px #ccc;
+            padding: 36px 38px 38px 38px;
+            border-radius: 14px;
+            box-shadow: 0 4px 32px rgba(60, 72, 80, 0.06), 0 1.5px 4px #ccc;
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-width: 330px;
-            max-width: 400px;
+            min-width: 400px;
+            max-width: 670px;
         }
 
         h1 {
             margin-bottom: 26px;
             color: #1260cc;
-            font-size: 1.65rem;
+            font-size: 1.85rem;
             letter-spacing: 0.5px;
             text-align: center;
         }
@@ -80,7 +80,7 @@
             margin: 0;
             padding: 0;
             list-style: none;
-            font-size: 1.02rem;
+            font-size: 1.09rem;
             color: #2a2c37;
         }
         .info-list li {
@@ -135,6 +135,72 @@
             box-shadow: 0 6px 24px rgba(62,122,202,0.13);
             text-decoration: underline;
         }
+
+        .visit-table-section {
+            margin-top: 44px;
+            width: 100%;
+        }
+        .visit-table-title {
+            color: #1260cc;
+            font-size: 1.08rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+        .visit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.99rem;
+            background: #f9fbfe;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px #e6eefb38;
+        }
+
+        .visit-table th,
+        .visit-table td {
+            padding: 6px 9px;
+        }
+        .visit-table th {
+            background: #f4f6fc;
+            color: #6b7faa;
+            font-size: 0.99em;
+            font-weight: 600;
+            border-bottom: 1px solid #deebfb;
+        }
+        .visit-table tr {
+            border-bottom: 1px solid #eaeaea;
+        }
+        .visit-table td {
+            color: #40444f;
+        }
+        .visit-table tr:last-child {
+            border-bottom: none;
+        }
+        .visit-table td.user-agent {
+            font-size: 0.89em;
+            color: #8c8f9d;
+            word-break: break-all;
+        }
+        .visit-table td.referrer {
+            font-size: 0.94em;
+            color: #3d5c76;
+            word-break: break-all;
+        }
+        @media (max-width: 700px) {
+            .container {
+                min-width: 98vw;
+                max-width: 99vw;
+                padding: 20px 2vw;
+            }
+            .visit-table-section,
+            .visit-table {
+                font-size: 0.95rem;
+            }
+            .visit-table th, .visit-table td {
+                padding: 5px 3px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -161,6 +227,31 @@
         </li>
     </ul>
     <a class="back-btn" href="{{ url('/') }}">Go Home</a>
+    @if($visits->count())
+        <div class="visit-table-section">
+            <div class="visit-table-title">Recent Redirects</div>
+            <table class="visit-table">
+                <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>IP</th>
+                    <th>User Agent</th>
+                    <th>Referrer</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach($visits as $visit)
+                    <tr>
+                        <td>{{ $visit->created_at }}</td>
+                        <td>{{ $visit->ip_address ?? 'n/a' }}</td>
+                        <td class="user-agent">{{ Str::limit($visit->user_agent, 40) }}</td>
+                        <td class="referrer">{{ $visit->referrer ?? '-' }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 </div>
 <script>
     function copyToClipboard() {

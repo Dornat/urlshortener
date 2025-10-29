@@ -21,4 +21,9 @@ class Url extends Model
     {
         return $this->expires_at && now()->greaterThan($this->expires_at);
     }
+
+    public function visits()
+    {
+        return $this->hasMany(UrlVisit::class);
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Url;
+use App\Models\UrlVisit;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +45,7 @@ class UrlController extends Controller
         return redirect()->route('urls.stats', $url->short_code);
     }
 
-    public function redirect($short_code): Response|Redirector|RedirectResponse
+    public function redirect($short_code, Request $request): Response|Redirector|RedirectResponse
     {
         $url = Url::where('short_code', $short_code)->firstOrFail();
 
@@ -54,13 +55,21 @@ class UrlController extends Controller
 
         $url->increment('clicks');
 
+        UrlVisit::create([
+            'url_id'     => $url->id,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'referrer'   => $request->headers->get('referer'),
+        ]);
+
         return redirect($url->original_url);
     }
 
     public function stats($short_code): Factory|View
     {
         $url = Url::where('short_code', $short_code)->firstOrFail();
+        $visits = $url->visits()->latest()->take(10)->get();
 
-        return view('urls.stats', compact('url'));
+        return view('urls.stats', compact('url', 'visits'));
     }
 }
