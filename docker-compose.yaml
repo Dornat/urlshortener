@@ -1,0 +1,22 @@
+services:
+  nginx:
+    container_name: urlshortener-nginx
+    image: nginx:stable-alpine
+    ports:
+      - "8304:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+
+  app:
+    container_name: urlshortener-app
+    build:
+      context: ./docker/app
+      dockerfile: Dockerfile
+    volumes:
+      - ./:/var/www/html
+    environment:
+      XDEBUG_MODE: "debug"
+      XDEBUG_CONFIG: "client_host=host.docker.internal" # Use host.docker.internal for host IP on Docker Desktop
